@@ -10,6 +10,39 @@ external-controller: 0.0.0.0:9090
 # secret: "your-secret-here" # 🔑 默认不启用，请手动配置
 
 # ----------------------------------------
+# 0. DNS（redir-host 模式：按真实 IP 匹配规则，国内域名走国内 DoH）
+#    与 substore_template.yaml 保持一致；如需 fake-ip 请另行调整
+# ----------------------------------------
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: redir-host
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - 'https://doh.pub/dns-query'
+    - 'https://dns.alidns.com/dns-query'
+  direct-nameserver:
+    - 'https://doh.pub/dns-query'
+    - 'https://dns.alidns.com/dns-query'
+    - 223.5.5.5
+  fallback:
+    - 'https://1.1.1.1/dns-query'
+    - 'https://dns.google/dns-query'
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    domain:
+      - '+.google.com'
+      - '+.facebook.com'
+      - '+.youtube.com'
+  proxy-server-nameserver:
+    - 'https://doh.pub/dns-query'
+    - 'https://dns.alidns.com/dns-query'
+  respect-rules: true
+
+# ----------------------------------------
 # 1. 这里是【定义】的地方
 # ----------------------------------------
 proxy-providers:
@@ -38,6 +71,16 @@ proxy-groups:
     interval: 300
     tolerance: 50
 
+  # 1.5 全球线路池 - 自动选择（所有线路，延迟自动切换）
+  - name: 🚄 全球线路-自动
+    type: url-test
+    use:
+      - MySubscription
+    filter: '(?i)\[Line\]'
+    url: http://cp.cloudflare.com/generate_204
+    interval: 300
+    tolerance: 50
+
   # 2. 全球线路池 - 手动选择 (你的要求：所有线路放一组，手动选)
   - name: 🚄 线路手动盘
     type: select
@@ -52,37 +95,44 @@ proxy-groups:
 
   # 链式 A：日本极速链 (满足要求：日本线路自动 -> 日本落地)
   - name: 极速日本
-    type: select
+    type: url-test
     use:
       - MySubscription
     filter: '(?i)\[Landing\].*(日本|JP|Japan|Tokyo|Osaka)'
     dialer-proxy: 🚄 日本线路-自动
+    url: http://cp.cloudflare.com/generate_204
+    interval: 300
+    tolerance: 50
 
   # 链式 B：美国/全球手动链 (满足要求：手动选线路 -> 美国落地)
   - name: 极速美国
-    type: select # 已改为手动 select
+    type: url-test
     use:
       - MySubscription
     filter: '(?i)\[Landing\].*(美国|US|United States|America)'
-    # url: http://cp.cloudflare.com/generate_204 # Manual select 不需要 url-test
-    # interval: 300
-    dialer-proxy: 🚄 线路手动盘
+    url: http://cp.cloudflare.com/generate_204
+    interval: 300
+    tolerance: 50
+    dialer-proxy: 🚄 全球线路-自动
 
   # 链式 C：通用手动链 (满足要求：手动选线路 -> 美日以外落地)
   - name: 极速全球
-    type: select
+    type: url-test
     use:
       - MySubscription
     filter: '(?i)\[Landing\]'
     exclude-filter: '(?i)(日本|JP|Japan|Tokyo|Osaka|美国|US|United States|America)'
-    dialer-proxy: 🚄 线路手动盘
+    dialer-proxy: 🚄 全球线路-自动
+    url: http://cp.cloudflare.com/generate_204
+    interval: 300
+    tolerance: 50
 
-  # 链式 D：测试链式 (User Requested)
-  - name: 🧪 测试链式
-    type: relay
-    proxies:
-      - "[Line]JP_Relay-01"   # 确保名字在节点列表里完全一致
-      - "[Landing]🇯🇵 日本东京落地-ss" # 确保名字在节点列表里完全一致 
+#   # 链式 D：测试链式 (User Requested)
+#   - name: 🧪 测试链式
+#     type: relay
+#     proxies:
+#       - "[Line]JP_Relay-01"   # 确保名字在节点列表里完全一致
+#       - "[Landing]🇯🇵 日本东京落地-ss" # 确保名字在节点列表里完全一致 
 
   # ==========================================
   # 第三层：业务策略组 (Services)
@@ -97,7 +147,6 @@ proxy-groups:
       - 极速全球
       - 🚄 线路手动盘
       - DIRECT
-      - 🧪 测试链式
 
   - name: OpenAI
     type: select
@@ -246,9 +295,9 @@ proxy-groups:
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Final.png
     type: select
     proxies:
-      - DIRECT
       - 节点选择
       - 🚄 线路手动盘
+      - DIRECT
 
   # Alias (Backward Compatibility)
   - name: 美国节点
@@ -289,209 +338,209 @@ proxy-groups:
 
 rule-providers:
   Advertising:
-   url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Advertising/Advertising_No_Resolve.yaml
+   url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Advertising/Advertising_No_Resolve.yaml
    path: ./ruleset/Advertising_No_Resolve.yaml
    behavior: classical
    interval: 86400
    type: http
 
   Nvidia:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Nvidia/Nvidia.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Nvidia/Nvidia.yaml
     path: ./ruleset/Nvidia.yaml
     behavior: classical
     interval: 86400
     type: http  
   AdvertisingDomain:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Advertising/Advertising_Domain.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Advertising/Advertising_Domain.yaml
     path: ./ruleset/Advertising_Domain.yaml
     behavior: domain
     interval: 86400
     type: http   
 
   Google:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Google/Google_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Google/Google_No_Resolve.yaml
     path: ./ruleset/Google_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
 
   SteamCN:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/SteamCN/SteamCN_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/SteamCN/SteamCN_No_Resolve.yaml
     path: ./ruleset/SteamCN_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
 
   OneDrive:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/OneDrive/OneDrive_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/OneDrive/OneDrive_No_Resolve.yaml
     path: ./ruleset/OneDrive_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
 
   Microsoft:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Microsoft/Microsoft_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Microsoft/Microsoft_No_Resolve.yaml
     path: ./ruleset/Microsoft_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http  
 
   Apple:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Apple/Apple_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Apple/Apple_No_Resolve.yaml
     path: ./ruleset/Apple_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   Apple_Domain:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Apple/Apple_Domain.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Apple/Apple_Domain.yaml
     path: ./ruleset/Apple_Domain.yaml
     behavior: domain
     interval: 86400
     type: http    
 
   Telegram:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Telegram/Telegram_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Telegram/Telegram_No_Resolve.yaml
     path: ./ruleset/Telegram_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
 
   OpenAI:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/OpenAI/OpenAI_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/OpenAI/OpenAI_No_Resolve.yaml
     path: ./ruleset/OpenAI_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
 
   Copilot:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Copilot/Copilot_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Copilot/Copilot_No_Resolve.yaml
     path: ./ruleset/Copilot_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http   
 
   Claude:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Claude/Claude_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Claude/Claude_No_Resolve.yaml
     path: ./ruleset/Claude_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http  
 
   BardAI:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/BardAI/BardAI_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/BardAI/BardAI_No_Resolve.yaml
     path: ./ruleset/BardAI_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http  
 
   Epic:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Epic/Epic_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Epic/Epic_No_Resolve.yaml
     path: ./ruleset/Epic_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   Origin:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Origin/Origin_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Origin/Origin_No_Resolve.yaml
     path: ./ruleset/Origin_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   Sony:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Sony/Sony_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Sony/Sony_No_Resolve.yaml
     path: ./ruleset/Sony_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   Steam:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Steam/Steam_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Steam/Steam_No_Resolve.yaml
     path: ./ruleset/Steam_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   Nintendo:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Nintendo/Nintendo_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Nintendo/Nintendo_No_Resolve.yaml
     path: ./ruleset/Nintendo_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   YouTube:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/YouTube/YouTube_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/YouTube/YouTube_No_Resolve.yaml
     path: ./ruleset/YouTube_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   Netflix:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Netflix/Netflix_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Netflix/Netflix_No_Resolve.yaml
     path: ./ruleset/Netflix_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   Bahamut:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Bahamut/Bahamut_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Bahamut/Bahamut_No_Resolve.yaml
     path: ./ruleset/Bahamut_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   BiliBiliIntl:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/BiliBiliIntl/BiliBiliIntl_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/BiliBiliIntl/BiliBiliIntl_No_Resolve.yaml
     path: ./ruleset/BiliBiliIntl_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   ChinaMedia:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/ChinaMedia/ChinaMedia_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/ChinaMedia/ChinaMedia_No_Resolve.yaml
     path: ./ruleset/ChinaMedia_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
 
   ProxyGFW:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Proxy/Proxy_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Proxy/Proxy_No_Resolve.yaml
     path: ./ruleset/Proxy_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   ProxyGFWDomain:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Proxy/Proxy_Domain.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Proxy/Proxy_Domain.yaml
     path: ./ruleset/ProxyGFW_Domain.yaml
     behavior: domain
     interval: 86400
     type: http
 
   ChinaMax:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/ChinaMaxNoMedia/ChinaMaxNoMedia_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/ChinaMaxNoMedia/ChinaMaxNoMedia_No_Resolve.yaml
     path: ./ruleset/ChinaMaxNoMedia_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   ChinaMaxDomain:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/ChinaMaxNoMedia/ChinaMaxNoMedia_Domain.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/ChinaMaxNoMedia/ChinaMaxNoMedia_Domain.yaml
     path: ./ruleset/ChinaMaxNoMedia_Domain.yaml
     behavior: domain
     interval: 86400
     type: http
   ChinaMaxIP:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/ChinaMaxNoMedia/ChinaMaxNoMedia_IP.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/ChinaMaxNoMedia/ChinaMaxNoMedia_IP.yaml
     path: ./ruleset/ChinaMaxNoMedia_IP.yaml
     behavior: ipcidr
     interval: 86400
     type: http
 
   Download:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Download/Download_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Download/Download_No_Resolve.yaml
     path: ./ruleset/Download_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
   PirateTrackers:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/PrivateTracker/PrivateTracker_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/PrivateTracker/PrivateTracker_No_Resolve.yaml
     path: ./ruleset/PirateTrackers_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
 
   JAV:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/JAV/JAV.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/JAV/JAV.yaml
     path: ./ruleset/JAV.yaml
     behavior: classical
     interval: 86400
@@ -499,92 +548,97 @@ rule-providers:
     
 
   ImgHostAbroad:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/ImgHostAbroad/ImgHostAbroad.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/ImgHostAbroad/ImgHostAbroad.yaml
     path: ./ruleset/ImgHostAbroad.yaml 
     behavior: classical
     interval: 86400
     type: http   
   
   Developer:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Developer/Developer_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Developer/Developer_No_Resolve.yaml
     path: ./ruleset/Developer_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http    
     
   GitHub:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/GitHub/GitHub_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/GitHub/GitHub_No_Resolve.yaml
     path: ./ruleset/GitHub_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http 
     
   YouTubeMusic:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/YouTubeMusic/YouTubeMusic_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/YouTubeMusic/YouTubeMusic_No_Resolve.yaml
     path: ./ruleset/YouTubeMusic_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http   
 
   GoogleFCM:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/GoogleFCM/GoogleFCM_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/GoogleFCM/GoogleFCM_No_Resolve.yaml
     path: ./ruleset/GoogleFCM.yaml
     behavior: classical
     interval: 86400
     type: http 
 
   TalkTone:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/TalkTone/TalkTone_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/TalkTone/TalkTone_No_Resolve.yaml
     path: ./ruleset/TalkTone.yaml
     behavior: classical
     interval: 86400
     type: http 
 
   TalkToneNoAds:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/TalkToneNoAds/TalkToneNoAds_No_Resolve.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/TalkToneNoAds/TalkToneNoAds_No_Resolve.yaml
     path: ./ruleset/TalkToneNoAds.yaml
     behavior: classical
     interval: 86400
     type: http
 
   Check:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Check/Check.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/Check/Check.yaml
     path: ./ruleset/Check.yaml
     behavior: classical
     interval: 86400
     type: http
 
   ManualAdjust:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/ManualAdjust/ManualAdjust.yaml
+    url: https://raw.githubusercontent.com/raymondhudson1987/clash/refs/heads/main/list/ManualAdjust/ManualAdjust.yaml
     path: ./ruleset/ManualAdjust.yaml
     behavior: classical
     interval: 86400
     type: http
 
-  Nvidia:
-    url: https://raw.githubusercontent.com/holddyxu/clash/refs/heads/main/list/Nvidia/Nvidia.yaml
-    path: ./ruleset/Nvidia.yaml
-    behavior: classical
-    interval: 86400
-    type: http   
-
-# 规则优先级说明：
-# 规则从上到下依次匹配，匹配到第一个规则后即停止，不再继续往下匹配。
-# 建议根据实际需求调整规则顺序，优先级高的规则放在前面。
-
 rules:
 
+  # ========== 1. 私网与自定义调整（最高优先级） ==========
+  - "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve"
+  - "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve"
+  - "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve"
+  - "IP-CIDR,172.16.0.0/12,DIRECT,no-resolve"
+  - "IP-CIDR6,::1/128,DIRECT,no-resolve"
+  - "IP-CIDR6,fc00::/7,DIRECT,no-resolve"
+  - "IP-CIDR6,fe80::/10,DIRECT,no-resolve"
+  - "RULE-SET,ManualAdjust,节点选择"
+
+  # ========== 2. 国内直连：列表优先 ==========
   - "RULE-SET,ChinaMedia,国内媒体"
   - "RULE-SET,ChinaMaxDomain,全球直连"
-  - "RULE-SET,ChinaMax,全球直连"  
+  - "RULE-SET,ChinaMax,全球直连"
   - "RULE-SET,ChinaMaxIP,全球直连"
   - "RULE-SET,Download,全球直连"
   - "RULE-SET,PirateTrackers,全球直连"
-  - "RULE-SET,SteamCN,全球直连"  
+  - "RULE-SET,SteamCN,全球直连"
+  - "GEOSITE,cn,全球直连"
+
+  # ========== 3. 广告拦截 ==========
   - "RULE-SET,AdvertisingDomain,广告拦截"
   - "RULE-SET,Advertising,广告拦截"
-  - "RULE-SET,TalkToneNoAds,广告拦截"  
-  - "RULE-SET,Nvidia,节点选择"  
+  - "RULE-SET,TalkToneNoAds,广告拦截"
+
+  # ========== 4. 业务规则 ==========
+  - "RULE-SET,Nvidia,节点选择"
   - "RULE-SET,Google,谷歌"
   - "RULE-SET,GoogleFCM,谷歌"
   - "RULE-SET,OneDrive,微软云盘"
@@ -592,8 +646,8 @@ rules:
   - "RULE-SET,Apple,苹果服务"
   - "RULE-SET,Telegram,电报消息"
   - "RULE-SET,OpenAI,OpenAI"
-  - "RULE-SET,Copilot,OpenAI"   
-  - "RULE-SET,BardAI,OpenAI"  
+  - "RULE-SET,Copilot,OpenAI"
+  - "RULE-SET,BardAI,OpenAI"
   - "RULE-SET,Claude,美国节点"
   - "RULE-SET,TalkTone,美国节点"
   - "RULE-SET,Check,节点选择"
@@ -603,23 +657,19 @@ rules:
   - "RULE-SET,Steam,游戏平台"
   - "RULE-SET,Nintendo,游戏平台"
   - "RULE-SET,YouTube,油管视频"
-  - "RULE-SET,YouTubeMusic,节点选择"  
+  - "RULE-SET,YouTubeMusic,节点选择"
   - "RULE-SET,Netflix,奈飞视频"
   - "RULE-SET,Bahamut,巴哈姆特"
   - "RULE-SET,BiliBiliIntl,哔哩哔哩"
+
+  # ========== 5. 代理清单与开发者 ==========
   - "RULE-SET,ProxyGFW,节点选择"
   - "RULE-SET,ProxyGFWDomain,节点选择"
   - "RULE-SET,Developer,Developer"
-  - "RULE-SET,GitHub,Developer"  
+  - "RULE-SET,GitHub,Developer"
   - "RULE-SET,ImgHostAbroad,节点选择"
   - "RULE-SET,JAV,日本节点"
-  - "RULE-SET,ManualAdjust,节点选择"
-  - "RULE-SET,Bahamut,巴哈姆特"
-  - "RULE-SET,BiliBiliIntl,哔哩哔哩"
-  - "RULE-SET,ProxyGFW,节点选择"
-  - "RULE-SET,ProxyGFWDomain,节点选择"
-  - "RULE-SET,Developer,Developer"
-  - "RULE-SET,GitHub,Developer"  
-  - "RULE-SET,ImgHostAbroad,节点选择"
-  - "RULE-SET,JAV,日本节点"
-  - "RULE-SET,ManualAdjust,节点选择"
+
+  # ========== 6. 兜底 ==========
+  - "GEOIP,CN,全球直连"
+  - "MATCH,漏网之鱼"
