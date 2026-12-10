@@ -94,9 +94,23 @@
       }
     },
     {
+      "type": "vless",
+      "tag": "au-dmit",
+      "server": "dmit.mrxu.eu.org",
+      "server_port": 46019,
+      "uuid": "3a8f3774-ccc8-4b5e-813d-07deeca3058e",
+      "flow": "xtls-rprx-vision",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.apple.com",
+        "utls": { "enabled": true, "fingerprint": "chrome" },
+        "reality": { "enabled": true, "public_key": "q2w97kNkaDVjuzuhry13Op6jJxdok0A0mo3LKvqSC0U", "short_id": "e7b8d89dfe762578" }
+      }
+    },
+    {
       "type": "urltest",
       "tag": "auto-select",
-      "outbounds": ["jp-home-dmit", "jp-home-skyline", "jp-home-jparm", "tw-dmit", "uk-dmit", "us-dmit"],
+      "outbounds": ["jp-home-dmit", "jp-home-skyline", "jp-home-jparm", "tw-dmit", "uk-dmit", "us-dmit", "au-dmit"],
       "url": "https://www.gstatic.com/generate_204",
       "interval": "5m"
     },
