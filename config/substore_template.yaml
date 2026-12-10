@@ -99,16 +99,22 @@ proxy-groups:
 
   # 日本落地链式节点 + 日本线路
   - name: 极速日本
-    type: select
+    type: url-test
     include-all-proxies: true
     filter: '(?i)(\[Landing\].*🇯🇵|^\[Line\].*JP)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png
 
   # 美国落地链式节点 + 美国线路
   - name: 极速美国
-    type: select
+    type: url-test
     include-all-proxies: true
     filter: '(?i)(\[Landing\].*🇺🇸|^\[Line\].*US)'
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png
 
   # 香港落地链式节点
@@ -331,7 +337,6 @@ proxy-groups:
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Final.png
     type: select
     proxies:
-      - DIRECT
       - 节点选择
       - 极速日本
       - 极速美国
@@ -339,6 +344,7 @@ proxy-groups:
       - 极速香港
       - 极速台湾
       - 🚄 中转线路选择
+      - DIRECT
 
 # ==========================================
 # 规则提供者
@@ -685,6 +691,7 @@ rules:
   - "RULE-SET,Download,DIRECT"
   - "RULE-SET,PirateTrackers,DIRECT"
   - "RULE-SET,SteamCN,DIRECT"
+  - "GEOSITE,cn,DIRECT"
   - "RULE-SET,AdvertisingDomain,广告拦截"
   - "RULE-SET,Advertising,广告拦截"
   - "RULE-SET,TalkToneNoAds,广告拦截"
@@ -719,4 +726,5 @@ rules:
   - "RULE-SET,ProxyGFW,节点选择"
   - "RULE-SET,ProxyGFWDomain,节点选择"
   - "RULE-SET,ChinaMaxIP,DIRECT"
+  - "GEOIP,CN,DIRECT"
   - "MATCH,漏网之鱼"
