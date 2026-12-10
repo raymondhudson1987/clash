@@ -68,25 +68,7 @@ proxy-groups:
   # 线路节点池（直连中转，非链式）
   # ====================
 
-  # 日本线路 - 自动选择
-  - name: 🇯🇵 日本线路-自动
-    type: url-test
-    include-all-proxies: true
-    filter: '(?i)^\[Line\].*(JP|日本)'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
-
-  # 美国线路 - 自动选择
-  - name: 🇺🇸 美国线路-自动
-    type: url-test
-    include-all-proxies: true
-    filter: '(?i)^\[Line\].*(US|美国)'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
-
-  # 全部线路 - 手动选择
+  # 直连线路（软银日本线 + DMIT 美国线）- 手动选择，作为兜底选项
   - name: 🚄 中转线路选择
     type: select
     include-all-proxies: true
@@ -101,7 +83,7 @@ proxy-groups:
   - name: 极速日本
     type: url-test
     include-all-proxies: true
-    filter: '(?i)(\[Landing\].*🇯🇵|^\[Line\].*JP)'
+    filter: '(?i)\[Landing\].*🇯'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
@@ -111,31 +93,11 @@ proxy-groups:
   - name: 极速美国
     type: url-test
     include-all-proxies: true
-    filter: '(?i)(\[Landing\].*🇺🇸|^\[Line\].*US)'
+    filter: '(?i)\[Landing\].*🇺🇸'
     url: https://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png
-
-  # 香港落地链式节点
-  - name: 极速香港
-    type: url-test
-    include-all-proxies: true
-    filter: '(?i)\[Landing\].*🇭🇰'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 100
-    icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png
-
-  # 台湾落地链式节点
-  - name: 极速台湾
-    type: url-test
-    include-all-proxies: true
-    filter: '(?i)\[Landing\].*🇹🇼'
-    url: https://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 100
-    icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Taiwan.png
 
   # 其他地区落地链式节点（排除日美港台）
   - name: 极速全球
@@ -337,6 +299,7 @@ proxy-groups:
     icon: https://testingcf.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Final.png
     type: select
     proxies:
+      - DIRECT
       - 节点选择
       - 极速日本
       - 极速美国
@@ -344,7 +307,6 @@ proxy-groups:
       - 极速香港
       - 极速台湾
       - 🚄 中转线路选择
-      - DIRECT
 
 # ==========================================
 # 规则提供者
