@@ -1,0 +1,132 @@
+{
+  "log": { "level": "info" },
+  "inbounds": [
+    {
+      "type": "direct",
+      "tag": "local-socks",
+      "listen": "127.0.0.1",
+      "listen_port": 2080
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "vless",
+      "tag": "jp-home-dmit",
+      "server": "dmit.mrxu.eu.org",
+      "server_port": 46011,
+      "uuid": "7ecc287c-cf88-4d70-9e46-e5524e908b64",
+      "flow": "xtls-rprx-vision",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.apple.com",
+        "utls": { "enabled": true, "fingerprint": "chrome" },
+        "reality": { "enabled": true, "public_key": "qBlr9vvBX7_DGIJylJiSGE5ZKkpZ09zk2M4AJ1wlqBo", "short_id": "847f2e5a5f818e2c" }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "jp-home-skyline",
+      "server": "skyline.mrxu.eu.org",
+      "server_port": 46013,
+      "uuid": "fbb6ba2d-922c-4b64-b4e3-210a5a7b8898",
+      "flow": "xtls-rprx-vision",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.apple.com",
+        "utls": { "enabled": true, "fingerprint": "chrome" },
+        "reality": { "enabled": true, "public_key": "CzWrdFs7vi01iNXwoFk0B0ki_EOe9V_ZYHIzQ1B5VgY", "short_id": "c5505c201bc97e71" }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "jp-home-jparm",
+      "server": "jparm.mrxu.eu.org",
+      "server_port": 46012,
+      "uuid": "0745b885-e3b1-44fd-8ad7-6c42a7c0dbc5",
+      "flow": "xtls-rprx-vision",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.apple.com",
+        "utls": { "enabled": true, "fingerprint": "chrome" },
+        "reality": { "enabled": true, "public_key": "6uABTJTVC1n95lSq-v8r9cvR_hdyO9nqaXNScMCuxkE", "short_id": "7996673fad7b1ddf" }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "tw-dmit",
+      "server": "dmit.mrxu.eu.org",
+      "server_port": 46014,
+      "uuid": "bdce8e3a-0053-4624-8af6-8d5416a78a0d",
+      "flow": "xtls-rprx-vision",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.apple.com",
+        "utls": { "enabled": true, "fingerprint": "chrome" },
+        "reality": { "enabled": true, "public_key": "lrWS4drdlTC5EpdXULbCopHUBa-HcZNfslgufGa1R2A", "short_id": "8d88b01a77c58b61" }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "uk-dmit",
+      "server": "dmit.mrxu.eu.org",
+      "server_port": 46015,
+      "uuid": "bdce8e3a-0053-4624-8af6-8d5416a78a0d",
+      "flow": "xtls-rprx-vision",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.apple.com",
+        "utls": { "enabled": true, "fingerprint": "chrome" },
+        "reality": { "enabled": true, "public_key": "lrWS4drdlTC5EpdXULbCopHUBa-HcZNfslgufGa1R2A", "short_id": "8d88b01a77c58b61" }
+      }
+    },
+    {
+      "type": "vless",
+      "tag": "us-dmit",
+      "server": "dmit.mrxu.eu.org",
+      "server_port": 46017,
+      "uuid": "9e69eb44-f7ee-4074-a532-c14ec176e82b",
+      "flow": "xtls-rprx-vision",
+      "tls": {
+        "enabled": true,
+        "server_name": "www.apple.com",
+        "utls": { "enabled": true, "fingerprint": "chrome" },
+        "reality": { "enabled": true, "public_key": "ZBYKQrPg1R5__6_RSXupFVH78quQzy1HTzomYSCuvx4", "short_id": "b84120e9ddd89bd3" }
+      }
+    },
+    {
+      "type": "urltest",
+      "tag": "auto-select",
+      "outbounds": ["jp-home-dmit", "jp-home-skyline", "jp-home-jparm", "tw-dmit", "uk-dmit", "us-dmit"],
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "5m"
+    },
+    { "type": "direct", "tag": "direct" },
+    { "type": "block", "tag": "block" }
+  ],
+  "route": {
+    "rules": [
+      { "domain_suffix": ["cn"], "outbound": "direct" },
+      { "domain_suffix": ["baidu.com", "bdstatic.com", "bdimg.com"], "outbound": "direct" },
+      { "domain_suffix": ["bilibili.com", "biligame.com", "hdslb.com", "biliapi.com"], "outbound": "direct" },
+      { "domain_suffix": ["qq.com", "gtimg.com", "qpic.cn", "myqcloud.com", "weixin.qq.com"], "outbound": "direct" },
+      { "domain_suffix": ["alipay.com", "alipayobjects.com", "taobao.com", "tmall.com", "alicdn.com", "aliyun.com", "1688.com", "cainiao.com"], "outbound": "direct" },
+      { "domain_suffix": ["amap.com", "autonavi.com", "ele.me", "meituan.com", "dianping.com"], "outbound": "direct" },
+      { "domain_suffix": ["jd.com", "jdcloud.com", "360buyimg.com"], "outbound": "direct" },
+      { "domain_suffix": ["163.com", "126.com", "127.net", "netease.com"], "outbound": "direct" },
+      { "domain_suffix": ["douyin.com", "douyinstatic.com", "snssdk.com", "toutiao.com", "toutiaoapi.com", "ixigua.com"], "outbound": "direct" },
+      { "domain_suffix": ["xiaohongshu.com", "xhscdn.com", "zhihu.com", "zhimg.com"], "outbound": "direct" },
+      { "domain_suffix": ["weibo.com", "weibo.cn", "sina.com.cn", "sinaimg.cn"], "outbound": "direct" },
+      { "domain_suffix": ["iqiyi.com", "qy.net", "youku.com", "mgtv.com", "sohu.com", "pptv.com"], "outbound": "direct" },
+      { "domain_suffix": ["kugou.com", "kuwo.cn", "ximalaya.com"], "outbound": "direct" },
+      { "domain_suffix": ["cctv.com", "cntv.cn"], "outbound": "direct" },
+      { "domain_suffix": ["mi.com", "xiaomi.com", "mi-img.com", "huawei.com", "hicloud.com", "oppo.com", "heytap.com", "vivo.com"], "outbound": "direct" },
+      { "domain_suffix": ["uc.cn", "sm.cn", "shenma.com"], "outbound": "direct" },
+      { "domain_suffix": ["douban.com", "doubanio.com", "csdn.net", "juejin.cn", "oschina.net", "51cto.com", "bootcss.com"], "outbound": "direct" },
+      { "domain_suffix": ["36kr.com", "geekpark.net", "115.com", "12306.cn", "kyfw.12306.cn"], "outbound": "direct" },
+      { "domain_suffix": ["ccb.com", "abchina.com", "boc.cn", "icbc.com.cn", "cmbchina.com", "bankofchina.com", "psbc.com", "mybank.cn", "tenpay.com", "95516.com"], "outbound": "direct" },
+      { "domain_suffix": ["wechat.com", "wechat.cn", "weixinbridge.com", "qlogo.cn", "qhimg.com"], "outbound": "direct" },
+      { "ip_cidr": ["127.0.0.0/8", "192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12"], "outbound": "direct" }
+    ],
+    "final": "auto-select"
+  }
+}
