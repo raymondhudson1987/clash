@@ -27,25 +27,17 @@ dns:
     - 223.5.5.5
     - 119.29.29.29
   nameserver:
-    - 'https://doh.pub/dns-query'
-    - 'https://dns.alidns.com/dns-query'
-  direct-nameserver:
-    - 'https://doh.pub/dns-query'
-    - 'https://dns.alidns.com/dns-query'
     - 223.5.5.5
-  fallback:
-    - 'https://1.1.1.1/dns-query'
-    - 'https://dns.google/dns-query'
-  fallback-filter:
-    geoip: true
-    geoip-code: CN
-    domain:
-      - '+.google.com'
-      - '+.facebook.com'
-      - '+.youtube.com'
+    - 119.29.29.29
+  direct-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    - 223.5.5.5
+  # 注意：不要加 fallback 到 1.1.1.1/dns.google —— 国内不可达会破坏解析路径
+  # （2026-12-10 事故：fallback DoH 不可达导致 reality 节点 dial 全挂）
   proxy-server-nameserver:
-    - 'https://doh.pub/dns-query'
-    - 'https://dns.alidns.com/dns-query'
+    - 223.5.5.5
+    - 119.29.29.29
   respect-rules: true
 
 # ==========================================
