@@ -44,12 +44,6 @@ dns:
 # ==========================================
 proxy-groups:
   # 首次加载前确认组内至少有一个可用节点；下载不依赖远程规则匹配。
-  - name: 规则更新
-    type: select
-    proxies:
-      - 极速美国
-      - 极速日本
-      - DIRECT
 
   # ====================
   # 线路节点池（直连中转，非链式）
@@ -283,21 +277,21 @@ rule-providers:
     url: http://jparm.mrxu.eu.org:8082/custom/direct.yaml
     path: ./ruleset/personal-direct.yaml
     interval: 3600
-    proxy: 规则更新
+    proxy: 节点选择
   Advertising:
     url: http://jparm.mrxu.eu.org:8082/list/Advertising/Advertising_No_Resolve.yaml
     path: ./ruleset/Advertising_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   AdvertisingDomain:
     url: http://jparm.mrxu.eu.org:8082/list/Advertising/Advertising_Domain.yaml
     path: ./ruleset/Advertising_Domain.yaml
     behavior: domain
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   Google:
     url: http://jparm.mrxu.eu.org:8082/list/Google/Google_No_Resolve.yaml
@@ -305,7 +299,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   SteamCN:
     url: http://jparm.mrxu.eu.org:8082/list/SteamCN/SteamCN_No_Resolve.yaml
@@ -313,7 +307,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   OneDrive:
     url: http://jparm.mrxu.eu.org:8082/list/OneDrive/OneDrive_No_Resolve.yaml
@@ -321,7 +315,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   Microsoft:
     url: http://jparm.mrxu.eu.org:8082/list/Microsoft/Microsoft_No_Resolve.yaml
@@ -329,7 +323,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   Apple:
     url: http://jparm.mrxu.eu.org:8082/list/Apple/Apple_No_Resolve.yaml
@@ -337,14 +331,14 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   Apple_Domain:
     url: http://jparm.mrxu.eu.org:8082/list/Apple/Apple_Domain.yaml
     path: ./ruleset/Apple_Domain.yaml
     behavior: domain
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   Telegram:
     url: http://jparm.mrxu.eu.org:8082/list/Telegram/Telegram_No_Resolve.yaml
@@ -352,7 +346,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   OpenAI:
     url: http://jparm.mrxu.eu.org:8082/list/OpenAI/OpenAI_No_Resolve.yaml
@@ -360,7 +354,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   Copilot:
     url: http://jparm.mrxu.eu.org:8082/list/Copilot/Copilot_No_Resolve.yaml
@@ -368,7 +362,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   Claude:
     url: http://jparm.mrxu.eu.org:8082/list/Claude/Claude_No_Resolve.yaml
@@ -376,7 +370,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   BardAI:
     url: http://jparm.mrxu.eu.org:8082/list/BardAI/BardAI_No_Resolve.yaml
@@ -384,7 +378,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   Epic:
     url: http://jparm.mrxu.eu.org:8082/list/Epic/Epic_No_Resolve.yaml
@@ -392,70 +386,70 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   Origin:
     url: http://jparm.mrxu.eu.org:8082/list/Origin/Origin_No_Resolve.yaml
     path: ./ruleset/Origin_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   Sony:
     url: http://jparm.mrxu.eu.org:8082/list/Sony/Sony_No_Resolve.yaml
     path: ./ruleset/Sony_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   Steam:
     url: http://jparm.mrxu.eu.org:8082/list/Steam/Steam_No_Resolve.yaml
     path: ./ruleset/Steam_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   Nintendo:
     url: http://jparm.mrxu.eu.org:8082/list/Nintendo/Nintendo_No_Resolve.yaml
     path: ./ruleset/Nintendo_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   YouTube:
     url: http://jparm.mrxu.eu.org:8082/list/YouTube/YouTube_No_Resolve.yaml
     path: ./ruleset/YouTube_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   Netflix:
     url: http://jparm.mrxu.eu.org:8082/list/Netflix/Netflix_No_Resolve.yaml
     path: ./ruleset/Netflix_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   Bahamut:
     url: http://jparm.mrxu.eu.org:8082/list/Bahamut/Bahamut_No_Resolve.yaml
     path: ./ruleset/Bahamut_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   BiliBiliIntl:
     url: http://jparm.mrxu.eu.org:8082/list/BiliBiliIntl/BiliBiliIntl_No_Resolve.yaml
     path: ./ruleset/BiliBiliIntl_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   ChinaMedia:
     url: http://jparm.mrxu.eu.org:8082/list/ChinaMedia/ChinaMedia_No_Resolve.yaml
     path: ./ruleset/ChinaMedia_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   ProxyGFW:
     url: http://jparm.mrxu.eu.org:8082/list/Proxy/Proxy_No_Resolve.yaml
@@ -463,14 +457,14 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   ProxyGFWDomain:
     url: http://jparm.mrxu.eu.org:8082/list/Proxy/Proxy_Domain.yaml
     path: ./ruleset/ProxyGFW_Domain.yaml
     behavior: domain
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   ChinaMax:
     url: http://jparm.mrxu.eu.org:8082/list/ChinaMaxNoMedia/ChinaMaxNoMedia_No_Resolve.yaml
@@ -478,14 +472,14 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   ChinaMaxDomain:
     url: http://jparm.mrxu.eu.org:8082/list/ChinaMaxNoMedia/ChinaMaxNoMedia_Domain.yaml
     path: ./ruleset/ChinaMaxNoMedia_Domain.yaml
     behavior: domain
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   ChinaMaxIP:
     # 上游 _IP.yaml 包含裸 ASN，不能作为 ipcidr 加载。
     # 最后使用完整 classical 集合兜底，保留 ASN 与可触发解析的 IP 规则。
@@ -494,7 +488,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   Download:
     url: http://jparm.mrxu.eu.org:8082/list/Download/Download_No_Resolve.yaml
@@ -502,14 +496,14 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
   PirateTrackers:
     url: http://jparm.mrxu.eu.org:8082/list/PrivateTracker/PrivateTracker_No_Resolve.yaml
     path: ./ruleset/PirateTrackers_No_Resolve.yaml
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   JAV:
     url: http://jparm.mrxu.eu.org:8082/custom/JAV.yaml
@@ -517,7 +511,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   ImgHostAbroad:
     url: http://jparm.mrxu.eu.org:8082/custom/ImgHostAbroad.yaml
@@ -525,7 +519,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   Developer:
     url: http://jparm.mrxu.eu.org:8082/list/Developer/Developer_No_Resolve.yaml
@@ -533,7 +527,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   GitHub:
     url: http://jparm.mrxu.eu.org:8082/list/GitHub/GitHub_No_Resolve.yaml
@@ -541,7 +535,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   YouTubeMusic:
     url: http://jparm.mrxu.eu.org:8082/list/YouTubeMusic/YouTubeMusic_No_Resolve.yaml
@@ -549,7 +543,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   GoogleFCM:
     url: http://jparm.mrxu.eu.org:8082/list/GoogleFCM/GoogleFCM_No_Resolve.yaml
@@ -557,7 +551,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   TalkTone:
     url: http://jparm.mrxu.eu.org:8082/custom/TalkTone.yaml
@@ -565,7 +559,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   TalkToneNoAds:
     url: http://jparm.mrxu.eu.org:8082/custom/TalkToneNoAds.yaml
@@ -573,7 +567,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   Check:
     url: http://jparm.mrxu.eu.org:8082/custom/Check.yaml
@@ -581,7 +575,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   ManualAdjust:
     url: http://jparm.mrxu.eu.org:8082/custom/ManualAdjust.yaml
@@ -589,7 +583,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
   Nvidia:
     url: http://jparm.mrxu.eu.org:8082/list/Nvidia/Nvidia.yaml
@@ -597,7 +591,7 @@ rule-providers:
     behavior: classical
     interval: 86400
     type: http
-    proxy: 规则更新
+    proxy: 节点选择
 
 # ==========================================
 # 规则
