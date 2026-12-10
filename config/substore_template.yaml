@@ -32,7 +32,8 @@ dns:
   # 注意：不要加 fallback 到 1.1.1.1/dns.google —— 国内不可达会破坏解析路径
   # （2026-12-10 事故：fallback DoH 不可达导致 reality 节点 dial 全挂）
   # 也不要加 direct-nameserver / proxy-server-nameserver —— mihomo 1.19.34 带这两个字段时 reality dial 必失败
-  respect-rules: true
+  # respect-rules 不要开：开启时 mihomo 强制要求 proxy-server-nameserver，
+  # 而该字段存在本身就会破坏 reality dial（2026-12-10 事故链）
 
 # ==========================================
 # proxies: 将由 Sub-Store 自动填充
