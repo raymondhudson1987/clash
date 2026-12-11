@@ -4,3 +4,6 @@ payload:
   - IP-CIDR,192.168.5.0/24,no-resolve
   - IP-CIDR,192.168.5.13/32,no-resolve
   - IP-CIDR,192.168.5.33/32,no-resolve
+  # 国内测速站强制直连（海外测速在 custom/Check.yaml 走节点选择）
+  - DOMAIN-SUFFIX,speedtest.cn
+  - DOMAIN-SUFFIX,ustc.edu.cn
